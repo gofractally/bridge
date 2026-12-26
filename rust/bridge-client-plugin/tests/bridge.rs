@@ -24,6 +24,7 @@ use bridge_client_plugin::api::{
 use bridge_client_plugin::logic::{self, Act};
 use bridge_core::payload::{self, BridgePayload, Lock, Return, TokenRef};
 use bridge_core::reason;
+use local_tokens_client_api::TokenInfo;
 use psibase::services::token_types::Quantity;
 use psibase::services::tokens::{Address, Wrapper as Tokens};
 use psibase::{sha256, AccountNumber, Checksum256, Memo, ServiceWrapper};
@@ -36,7 +37,6 @@ use psibase_client_plugin::{Connection, Page};
 use relay_client_api::{Carried, Described};
 use relay_core::{CheckpointClaim, EventsClaim, Record};
 use std::collections::BTreeMap;
-use local_tokens_client_api::TokenInfo;
 
 const VIEW: &str = "bridge/view";
 

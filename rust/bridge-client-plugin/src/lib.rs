@@ -37,6 +37,7 @@ use api::{
     events, state, About, ApiHandler, Asked, ChainSeen, Deposit, Holdings, Locked, Progress,
     Receipt, Received, SendReceipt, Sendable, UsedProvider, Waiting, WrappedToken,
 };
+use local_tokens_client_api::TokenInfo;
 use psibase::AccountNumber;
 use psibase_client_plugin::{
     self as pcp, envelope, host, interface, kind, table, Connection, Edge, Error, Notify, Page,
@@ -44,7 +45,6 @@ use psibase_client_plugin::{
 };
 use psio::{JsonText, PsszPack, PsszUnpack, ToPsszSchema};
 use relay_client_api as carrier;
-use local_tokens_client_api::TokenInfo;
 
 /// A transfer the user sent from this chain, on this device.
 #[derive(Debug, Clone, Default, PartialEq, Eq, PsszPack, PsszUnpack, ToPsszSchema, JsonText)]
