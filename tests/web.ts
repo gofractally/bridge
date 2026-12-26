@@ -1,0 +1,10 @@
+import "../ui/src/about.test.tsx";
+import "../ui/src/app.test.tsx";
+import "../ui/src/check/words.test.ts";
+import "../ui/src/lib/ask.test.ts";
+import "../ui/src/lib/other.test.ts";
+import "../ui/src/lib/routes.test.ts";
+import "../ui/src/lib/talk.test.ts";
+import "../ui/src/lib/words.test.ts";
+import { run } from "./spec";
+await run();

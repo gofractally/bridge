@@ -1,0 +1,20 @@
+{
+  "entry": "tests/web.ts",
+  "imports": {
+    "../shared/components/account-menu": "tests/host.ts",
+    "../shared/hooks/use-connect-account": "tests/host.ts"
+  },
+  "mount": {},
+  "preamble": {
+    "ui/src/app.tsx": "import {tab as window} from \"../../tests/host\";",
+    "ui/src/main.tsx": "import {tab as window} from \"../../tests/host\";",
+    "ui/src/app.test.tsx": "import {tab as window, clock as Date} from \"../../tests/host\";",
+    "ui/src/lib/routes.ts": "import {tab as window} from \"../../../tests/host\";",
+    "ui/src/lib/talk.ts": "import {tab as window} from \"../../../tests/host\";",
+    "ui/src/lib/words.ts": "import {tab as window} from \"../../../tests/host\";",
+    "ui/src/lib/other.ts": "import {tab as window} from \"../../../tests/host\";",
+    "ui/src/lib/ask.ts": "import {tab as window, clock as Date} from \"../../../tests/host\";",
+    "ui/src/check/main.ts": "import {tab as window} from \"../../../tests/host\";",
+    "ui/src/check/words.ts": "import {tab as window} from \"../../../tests/host\";"
+  }
+}

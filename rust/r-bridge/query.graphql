@@ -1,0 +1,389 @@
+scalar AccountNumber
+
+"""
+What the bridge holds for an account in one token.
+"""
+type Held {
+	"""
+	The token here.
+	"""
+	token: Int!
+	"""
+	In the token's smallest unit, as decimal text.
+	"""
+	amount: String!
+	"""
+	It is a wrapped token (false: a token of this chain).
+	"""
+	wrapped: Boolean!
+}
+
+"""
+Where a wrapped token comes from.
+"""
+type Home {
+	"""
+	The id of the token's home chain (hex).
+	"""
+	homeChain: String!
+	"""
+	The token's number there.
+	"""
+	homeToken: Int!
+	"""
+	The wrapped token here.
+	"""
+	token: Int!
+	"""
+	What its home chain calls it and who issues it there, as the last
+	transfer of it said (the home bridge reads both itself). Empty:
+	not said.
+	"""
+	homeName: String!
+	homeIssuer: String!
+	"""
+	THIS TOKEN HAS NO NAME IN THE LEDGER BECAUSE EVERY NAME IT COULD
+	BE GIVEN IS ANOTHER TOKEN'S (`<network>-<home name>`, and that
+	with a digit 2 to 9 after the network): the number of the bridge's
+	token that has the first of them. 0: not so.
+	"""
+	sameName: Int!
+}
+
+"""
+What `receive` would do now with a message from a chain's service,
+were its record proven and not processed.
+"""
+type Judged {
+	"""
+	"received" (a transfer, into its receiver's deposit), "recorded"
+	(a notice of a void), "refused", or "no-channel" (this chain's
+	producers have endorsed no channel for that chain: refused too).
+	"""
+	would: String!
+	"""
+	With "refused": the reason's number and its words; 0 and empty otherwise.
+	"""
+	reason: Int!
+	why: String!
+	"""
+	"lock" (a token of the sending chain arrives, wrapped) or "return"
+	(a token of this chain comes home).
+	"""
+	kind: String
+	"""
+	The token where it was created: its chain's id (hex) and its number there.
+	"""
+	homeChain: String
+	homeToken: Int
+	"""
+	The token here, where there is one: the wrapped token of a lock
+	(none before its first arrival), the home token of a return.
+	"""
+	token: Int
+	"""
+	In the token's smallest unit, as decimal text.
+	"""
+	amount: String
+	receiver: String
+	"""
+	Who sent it, where the message says (an answer does not).
+	"""
+	sender: String
+}
+
+"""
+What this chain's bridge puts into a transfer of one of this chain's
+tokens: the token's name here and its issuer.
+"""
+type Named {
+	name: String!
+	issuer: String!
+}
+
+"""
+ANOTHER NETWORK AS THIS ONE HOLDS IT (what relay's `channel` answers
+of the channel, and what the bridge counted).
+"""
+type NetworkSeen {
+	chain: String!
+	channel: String!
+	"""
+	What it calls itself, as proven here; empty: not proven yet. And
+	that event's time (seconds since 1970, its own clock).
+	"""
+	name: String!
+	nameTime: String!
+	"""
+	This chain's producers accepted it: the bridge sends and receives.
+	"""
+	endorsed: Boolean!
+	"""
+	Its proofs are the word of any ONE of its producers.
+	"""
+	anyOneProducer: Boolean!
+	"""
+	Changes of its producers followed here.
+	"""
+	changes: Int!
+	"""
+	The tokens that crossed, at most 20, by their number here.
+	"""
+	tokens: [NetworkToken!]!
+}
+
+"""
+ONE TOKEN THAT CROSSED between this chain and another, for a network's
+card: which way it goes, what stands behind it now, and its totals.
+"""
+type NetworkToken {
+	"""
+	The token's number here.
+	"""
+	token: Int!
+	"""
+	It stands for a token of that chain (it was received here); false:
+	a token of this chain, sent there.
+	"""
+	wrapped: Boolean!
+	"""
+	For a wrapped token: its number, name and issuer on that chain, as
+	the last transfer of it said (empty: not said).
+	"""
+	homeToken: Int!
+	homeName: String!
+	homeIssuer: String!
+	"""
+	What stands behind it now, in its smallest unit (decimal text):
+	for a token of this chain, what is held here for that chain; for a
+	wrapped token, what is issued here.
+	"""
+	standing: String!
+	totals: TokenTotals!
+}
+
+type Query {
+	"""
+	The local token that stands for a token of another chain, if
+	one has arrived. `homeChain`: that chain's id (hex).
+	"""
+	wrapped(homeChain: String!, homeToken: Int!): Int
+	"""
+	The home chain and token of a wrapped token; nothing for a
+	token of this chain.
+	"""
+	home(localToken: Int!): Home
+	"""
+	What a transfer of a token OF THIS CHAIN would say of it: its
+	name here (empty: none) and its issuer. Null: no such token.
+	"""
+	named(token: Int!): Named
+	"""
+	Every wrapped token here.
+	"""
+	wrappedTokens: [Home!]!
+	"""
+	What is locked of a token of this chain for another chain
+	(hex id), in the token's smallest unit, as decimal text.
+	"""
+	vault(token: Int!, chain: String!): String!
+	"""
+	A wrapped token's supply, as the invariant means it: what was
+	issued, less what was retired, less what the bridge took back
+	into its pool when it was sent home. In the token's smallest
+	unit, as decimal text. Null for a token that is not wrapped.
+	"""
+	supply(localToken: Int!): String
+	"""
+	The channel this chain's producers endorsed for a chain (hex
+	id), in hex: the one the bridge receives on. Null: none.
+	"""
+	channel(chain: String!): String
+	"""
+	THE CHAINS SOMETHING HAS CROSSED TO OR FROM (hex ids, at most
+	50): the bridge's own record. A chain that is only known to
+	relay, with nothing crossed yet, is not among them: relay's
+	rows are relay's to list.
+	"""
+	crossed: [String!]!
+	"""
+	ANOTHER NETWORK AS THIS ONE HOLDS IT: on the channel its
+	producers accepted for `chain` where there is one, else on
+	`channel` (hex) if that is a channel of that chain. With the
+	tokens that crossed (at most 20) and their totals. PUBLIC.
+	Null: relay holds no such channel.
+	"""
+	network(chain: String!, channel: String): NetworkSeen
+	"""
+	WHAT HAS CROSSED BETWEEN THIS CHAIN AND `chain` (hex), by
+	token: transfers and amounts each way, since the first and on
+	the day of the last. PUBLIC: totals, and nothing of who. At
+	most 100 tokens, by their number here.
+	"""
+	totals(chain: String!): [TokenTotals!]!
+	"""
+	How many changes of that chain's producers this chain has
+	followed on that channel: where a proof handed over by the
+	sending chain's page must start. Null: no such channel.
+	"""
+	follows(chain: String!): Int
+	"""
+	THE BODY OF A MESSAGE THE BRIDGE SENT (hex), by the chain it is
+	for (hex) and its number (decimal text). Null: the bridge sent
+	no such message, or this node no longer has its `sent` event
+	(history, which a node may prune). The name and arguments are
+	the ones every service that sends over relay answers, so that
+	a carrier can ask any of them.
+	"""
+	relayBody(toChain: String!, seq: String!): String
+	"""
+	The transfers of this chain that were voided where they were
+	for, by the notices received: on one channel (hex) from number
+	`first` on, or (no channel named) on every channel; the lowest
+	first, at most 50. `refund(channel, seq, body)` gives one back.
+	"""
+	voided(channel: String, first: String): [VoidSeen!]!
+	"""
+	WHAT `receive` WOULD DO NOW with a message from `fromService`
+	on chain `fromChain` (hex id) whose body is `body` (hex): the
+	rules' own reads, and nothing moved. And what the body says.
+	It says nothing of the record: whether it is proven, has
+	expired or was processed is relay's to answer.
+	"""
+	judged(fromChain: String!, fromService: AccountNumber!, body: String!): Judged!
+	"""
+	Whether deposits of a token are open at the bridge: `open` was
+	called for a token of this chain, or it is a wrapped token.
+	(The bridge's offer of deposits in the token service.) What a
+	sender asks before the first send of a token: where it is
+	false, `open(token)` goes first in the same transaction.
+	"""
+	opened(token: Int!): Boolean!
+	"""
+	Whether this chain's producers have endorsed a channel for a
+	chain (hex id): the bridge sends to no other chain, and
+	accepts a message from no other.
+	"""
+	endorsed(chain: String!): Boolean!
+	"""
+	What the bridge holds in `user`'s deposit of a token: put in
+	and not yet sent, or arrived and not yet taken into the
+	balance. In the token's smallest unit, as decimal text. The
+	user only.
+	"""
+	deposit(user: AccountNumber!, token: Int!): String!
+	"""
+	EVERYTHING the bridge holds for `user`: each token with
+	something in the account's deposit, whoever sent it and from
+	whatever device. The user only.
+	
+	A deposit is the token service's row, by (account, token, the
+	bridge, kind 16), and the token service lists a trustee's rows
+	to it by token, not by account. So this asks the token service
+	about each token the bridge can hold anything of: the wrapped
+	tokens here and the tokens of this chain opened to deposits
+	(the bridge's own two tables, a row a token). One read a
+	token; nothing is written for a transfer.
+	"""
+	deposits(user: AccountNumber!): [Held!]!
+	"""
+	The transfers `user` sent from this chain, the newest first:
+	at most `first` (and at most 100) of the stored `sent` events
+	that name it as their sender. From the node's history, which a
+	node may prune. The user only.
+	"""
+	sentBy(user: AccountNumber!, first: Int!): [SentTransfer!]!
+}
+
+"""
+A transfer an account sent from this chain: the `sent` event of it.
+"""
+type SentTransfer {
+	"""
+	The message's number among those from this chain to `toChain`
+	(decimal text).
+	"""
+	seq: String!
+	"""
+	The id of the chain it is for (hex).
+	"""
+	toChain: String!
+	"""
+	The local token.
+	"""
+	token: Int!
+	"""
+	In the token's smallest unit, as decimal text.
+	"""
+	amount: String!
+	receiver: String!
+	"""
+	A token of this chain was locked; false: a wrapped token is on its
+	way home.
+	"""
+	locked: Boolean!
+	"""
+	The message's body (hex): what whoever carries it, or asks for
+	its refund, brings.
+	"""
+	body: String!
+}
+
+"""
+The totals of one token between this chain and another: counts and
+amounts as decimal text (an amount in the token's smallest unit; it
+may be wider than 64 bits). `day`: days since 1970, the day the
+`…ThatDay` figures are of (the day of the last crossing).
+"""
+type TokenTotals {
+	token: Int!
+	sent: String!
+	sentUnits: String!
+	received: String!
+	receivedUnits: String!
+	returned: String!
+	returnedUnits: String!
+	day: Int!
+	sentThatDay: String!
+	sentUnitsThatDay: String!
+	receivedThatDay: String!
+	receivedUnitsThatDay: String!
+}
+
+"""
+A transfer of this chain that was voided where it was for.
+"""
+type VoidSeen {
+	"""
+	The channel its notice was received on (hex), and the chain that
+	voided it (hex id).
+	"""
+	channel: String!
+	toChain: String!
+	"""
+	The transfer's number among those from this chain to that one
+	(decimal text).
+	"""
+	seq: String!
+	"""
+	The body hash the notice named (hex): `refund` takes the body
+	that hashes to it.
+	"""
+	bodyHash: String!
+	"""
+	Its sender has been given it back.
+	"""
+	refunded: Boolean!
+}
+
+"""
+Directs the executor to include this field or fragment only when the `if` argument is true.
+"""
+directive @include(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+"""
+Directs the executor to skip this field or fragment when the `if` argument is true.
+"""
+directive @skip(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+schema {
+	query: Query
+}
