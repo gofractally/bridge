@@ -11,7 +11,13 @@ The authoritative interface is the schema embedded in the compiled service. The 
 
 * [r-bridge](../rust/r-bridge/query.graphql)
 
-The client prepares operations against the PQL schema at `/pql-schema` and sends the encoded query to `/pql`. The GraphQL text documents the fields. Use PsiDE’s Dependencies view to compare imported interfaces before an upgrade.
+On this app’s host, `GET /graphql` returns the schema. Send a query to `POST /graphql` as `application/graphql` text or as an `application/json` object with a `query` field. Check the JSON response for `errors` even on HTTP 200.
+
+@bridge+1 serves the [bridge schema](../rust/r-bridge/query.graphql). Use `wrapped` and `home` to look up token identities, `channel` to check the route to a peer and `vault` to inspect backing. `deposit`, `deposits` and `sentBy` require the requested user’s session on the bridge’s own host. A request forwarded through another app cannot read them.
+
+## Development network
+
+This bridge connects Psibase networks. Review the [package](../network.json) and check relay endorsements on each test network before trying a transfer. Installing the app alone does not establish a channel or fund a deposit.
 
 ## Changing the interface
 
