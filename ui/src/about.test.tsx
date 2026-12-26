@@ -2,7 +2,7 @@
 // What the bridge says of a token, at the address the wallet links as
 // "the issuer's terms for this token": drawn from the plugin's `about`
 // alone, and "not known here" for what this chain does not hold.
-import { act, click as dispatchClick } from "../../tests/act";
+import { act } from "../../tests/act";
 import { type Root, createRoot } from "react-dom/client";
 import { suite } from "../../tests/spec";
 const { afterEach, beforeEach, describe, expect, it } = suite("Token information");
