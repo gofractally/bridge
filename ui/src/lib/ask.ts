@@ -77,8 +77,9 @@ type Kept = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 const freshAt = (at: unknown, now: number): boolean => typeof at === "number" && at <= now && now - at <= KEPT_FOR_MS;
 
 /** Keeps the form for this account, in this tab, with when. */
-export const keepDraft = (user: string, draft: Draft, now: number = Date.now(), kept: Kept = window.sessionStorage): void => {
+export const keepDraft = (user: string, draft: Draft, now: number = Date.now(), kept?: Kept): void => {
     try {
+        kept ??= window.sessionStorage;
         kept.setItem(draftKey(user), JSON.stringify({ ...draft, at: now }));
     } catch {
         // (No storage: the person types it again.)
@@ -91,8 +92,9 @@ export const keepDraft = (user: string, draft: Draft, now: number = Date.now(), 
  * names the token that was confirmed by its number, so the send may be
  * asked again by itself; otherwise it only fills the form.
  */
-export const takeDraft = (user: string, now: number = Date.now(), kept: Kept = window.sessionStorage): { draft: Draft; fresh: boolean } | null => {
+export const takeDraft = (user: string, now: number = Date.now(), kept?: Kept): { draft: Draft; fresh: boolean } | null => {
     try {
+        kept ??= window.sessionStorage;
         const text = kept.getItem(draftKey(user));
         kept.removeItem(draftKey(user));
         if (!text) return null;
@@ -114,8 +116,9 @@ export const takeDraft = (user: string, now: number = Date.now(), kept: Kept = w
 // ---- the take: which one the person pressed, kept across the visit ----
 
 /** Keeps, for this account in this tab, the take the PERSON pressed and the wallet asked about, with when. */
-export const keepTake = (user: string, token: number, now: number = Date.now(), kept: Kept = window.sessionStorage): void => {
+export const keepTake = (user: string, token: number, now: number = Date.now(), kept?: Kept): void => {
     try {
+        kept ??= window.sessionStorage;
         kept.setItem(takeKey(user), JSON.stringify({ token, at: now }));
     } catch {
         // (No storage: the person presses Take again.)
@@ -127,8 +130,9 @@ export const keepTake = (user: string, token: number, now: number = Date.now(), 
  * none was kept (no take was pressed here), or it is older than
  * `KEPT_FOR_MS`, or what is there is no take's record.
  */
-export const takeKeptTake = (user: string, now: number = Date.now(), kept: Kept = window.sessionStorage): number | null => {
+export const takeKeptTake = (user: string, now: number = Date.now(), kept?: Kept): number | null => {
     try {
+        kept ??= window.sessionStorage;
         const text = kept.getItem(takeKey(user));
         if (text === null) return null;
         kept.removeItem(takeKey(user));

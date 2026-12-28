@@ -6,5 +6,6 @@ import "../ui/src/lib/other.test.ts";
 import "../ui/src/lib/routes.test.ts";
 import "../ui/src/lib/talk.test.ts";
 import "../ui/src/lib/words.test.ts";
+import "./storage-denied";
 import { run } from "./spec";
 await run();

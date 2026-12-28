@@ -11,6 +11,7 @@ import { type Bridge, useBridge } from "./hooks/use-bridge";
 import { type NeedsUser, dock, needsUser } from "@psibase/common-lib";
 
 import { backToSend, backToTake, handedOver as handedOverForm, keepDraft, keepTake, linkDoes, takeDraft, takeKeptTake } from "./lib/ask";
+import { readTab, saveTab } from "./lib/storage";
 import * as P from "./lib/portal-words";
 import { TO_WORDS, leaveField, quietProps } from "./lib/quiet";
 import { HISTORY as HISTORY_PATH, SEND as SEND_PATH, leaving, leftFor } from "./lib/routes";
@@ -670,7 +671,7 @@ export const App = ({
         // (A window of this network was opened from this tab before: if the browser now opens a new one
         // instead of bringing that one forward, the new one says so, and the person is told of the old.)
         const flag = `bridge:window:${going.provider}`;
-        const before = window.sessionStorage.getItem(flag) !== null;
+        const before = readTab(flag) !== null;
         const provider = going.provider;
         say("send-window", null);
         const gone = () => {
@@ -679,7 +680,7 @@ export const App = ({
             say("send", { text: windowGone(provider), bad: true });
         };
         if (!window_.open(provider, () => before && say("send-window", { text: earlierWindow(provider), bad: false }), gone)) return say("send", { text: NO_WINDOW, bad: true });
-        window.sessionStorage.setItem(flag, "1");
+        saveTab(flag, "1");
         let here: string;
         try {
             here = await plugin.call("this_chain", {});

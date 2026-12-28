@@ -39,16 +39,18 @@ export const routeOf = (where: { pathname: string; search: string }): Route => {
  */
 const LEFT = "bridge:left";
 type Kept = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-export const leaving = (path: string, kept: Kept = window.sessionStorage) => {
+export const leaving = (path: string, kept?: Kept) => {
     try {
+        kept ??= window.sessionStorage;
         kept.setItem(LEFT, path);
     } catch {
         // (No storage: the person presses Send on the front page.)
     }
 };
 /** The page to go on to from the front page, taken once; null: none. Only one of the bridge's own two pages. */
-export const leftFor = (kept: Kept = window.sessionStorage): string | null => {
+export const leftFor = (kept?: Kept): string | null => {
     try {
+        kept ??= window.sessionStorage;
         const path = kept.getItem(LEFT);
         kept.removeItem(LEFT);
         return path === SEND || path === HISTORY ? path : null;

@@ -1,0 +1,26 @@
+account = "bridge"
+
+[service]
+source = "rust/bridge"
+
+[query]
+source = "rust/r-bridge"
+
+[plugin]
+source = "rust/bridge-client-plugin"
+
+[cli]
+source = "rust/bridge-cli-view"
+
+[pages]
+source = "site"
+entry = "ui/src/main.tsx"
+single-page = true
+
+[pages.policy]
+img-src = "'self' data: branding.{{root}}"
+connect-src = "'self' profiles.{{root}}"
+
+[dependencies]
+"tokens" = "Find token balances, lock tokens and redeem transfers."
+"relay" = "Route transfer proofs between paired networks."

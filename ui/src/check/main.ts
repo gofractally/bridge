@@ -7,6 +7,7 @@
 // (pure, tested); this file draws and calls this chain's own plugin.
 import { type ClientPluginState, account, clientPlugin } from "@psibase/common-lib";
 
+import { countOneMore, countReceipts, readTab, saveTab } from "../lib/storage";
 import { type Carried, toPlugin } from "../lib/plugin";
 
 import { type Answer, type Fresh, type Heard, type Here, type Post, type Posted, type Want, askerOfSite, dockFrom, newId, providerOfSite, readMessage } from "../lib/talk";
@@ -29,7 +30,6 @@ import {
     postWhat,
     postView,
     posted,
-    type Held,
     readHeld,
     writeHeld,
     tooManyByItself,
@@ -57,12 +57,12 @@ const show = (name: string, on: boolean) => {
  * the site that asked, as the browser named it, and what it asked.
  */
 const KEY = "bridge:check";
-const kept = (): Held => readHeld(sessionStorage.getItem(KEY));
+const saved = readTab(KEY);
 const window_id = newId();
 /** This window held nothing from before: it is a new one, not an earlier one brought forward. Said to its opener once. */
-let isNew = sessionStorage.getItem(KEY) === null;
-const held = kept();
-const keep = () => sessionStorage.setItem(KEY, writeHeld(held));
+let isNew = saved === null;
+const held = readHeld(saved);
+const keep = () => saveTab(KEY, writeHeld(held));
 
 let state: ClientPluginState = plugin.state();
 let seen: Asked | null = null;
@@ -217,7 +217,6 @@ const wantProof = async (post: Post) => {
 
 /** How many transfers this window received today for a site without being pressed: kept on this device. */
 const dayKey = (site: string) => `bridge:by-itself:${site}:${new Date().toISOString().slice(0, 10)}`;
-const countToday = (site: string) => Number(localStorage.getItem(dayKey(site)) ?? "0") || 0;
 
 /**
  * WITH ITS PROOF IN HAND: the transfer is received without a further
@@ -228,7 +227,10 @@ const maybeByItself = () => {
     const post = held.post;
     if (!post?.proof || !held.site || !seen || busy || tried === post.id) return;
     const answeredThis = held.answered === true && held.ask?.body === post.body;
-    const may = byItself({ signedIn: state.user ?? "", known, asked: seen, answeredThis, today: countToday(held.site) });
+    const key = dayKey(held.site);
+    const today = countReceipts(key);
+    if (today === null) return;
+    const may = byItself({ signedIn: state.user ?? "", known, asked: seen, answeredThis, today });
     if (may === "no") return;
     tried = post.id;
     if (may === "limit") {
@@ -237,7 +239,7 @@ const maybeByItself = () => {
         $("post-said").textContent = tooManyByItself(siteName());
         return;
     }
-    localStorage.setItem(dayKey(held.site), String(countToday(held.site) + 1));
+    if (!countOneMore(key, today)) return;
     void postReceipt();
 };
 
