@@ -278,17 +278,25 @@ pub fn came_through_another_app(request: &psibase::HttpRequest) -> bool {
 /// The most transfers one `sentBy` gives.
 pub const MAX_SENT: usize = 100;
 
-/// A history row's value as text, whichever way the index gave it.
-fn digits(v: &serde_json::Value) -> String {
-    match v {
-        serde_json::Value::String(s) => s.clone(),
-        serde_json::Value::Number(n) => n.to_string(),
-        _ => String::new(),
-    }
+// events+1.sqlQuery returns I-JSON. Keep the byte columns binary until
+// building the existing public GraphQL response.
+#[derive(psio::JsonText)]
+struct BodyRow {
+    toChain: [u8; 32],
+    body: Vec<u8>,
 }
 
-fn truth(v: &serde_json::Value) -> bool {
-    *v == true || v.as_u64() == Some(1) || v.as_str() == Some("1") || v.as_str() == Some("true")
+#[derive(psio::JsonText)]
+struct SentRow {
+    seq: u64,
+    toChain: [u8; 32],
+    token: u32,
+    amount: u64,
+    sender: psibase::AccountNumber,
+    receiver: psibase::AccountNumber,
+    // SQLite projects boolean columns as integer 0 or 1.
+    locked: u8,
+    body: Vec<u8>,
 }
 
 #[psibase::service(name = "bridge+1", query = "Query")]
@@ -642,20 +650,21 @@ mod service {
             to_chain: String,
             seq: String,
         ) -> async_graphql::Result<Option<String>> {
-            let to_chain = hex(&chain_of(&to_chain)?);
+            let to_chain = chain_of(&to_chain)?;
             let seq: u64 = seq
                 .parse()
                 .map_err(|_| async_graphql::Error::new("a number is decimal text"))?;
             let query =
-                "SELECT * FROM \"history.bridge.sent\" WHERE CAST(seq AS TEXT) = ?".to_string();
+                "SELECT toChain, body FROM \"history.bridge.sent\" WHERE CAST(seq AS TEXT) = ?"
+                    .to_string();
             let reply = psibase::services::r_events::Wrapper::call()
                 .sqlQuery(query, vec![seq.to_string().into()]);
-            let rows: Vec<serde_json::Value> =
-                serde_json::from_slice(&reply).map_err(|_| "the history's answer is not JSON")?;
+            let rows: Vec<BodyRow> =
+                psio::from_ijson(&reply).map_err(|_| "invalid bridge body history")?;
             Ok(rows
-                .iter()
-                .find(|row| digits(&row["toChain"]).to_lowercase() == to_chain)
-                .map(|row| digits(&row["body"]).to_lowercase()))
+                .into_iter()
+                .find(|row| row.toChain == to_chain)
+                .map(|row| hex(&row.body)))
         }
 
         /// The transfers of this chain that were voided where they were
@@ -808,21 +817,24 @@ mod service {
             if limit == 0 {
                 return Ok(Vec::new());
             }
-            let query = format!("SELECT ROWID, * FROM \"history.bridge.sent\" WHERE sender = ? ORDER BY ROWID DESC LIMIT {limit}");
+            let query = format!("SELECT seq, toChain, token, amount, sender, receiver, locked, body FROM \"history.bridge.sent\" WHERE sender = ? ORDER BY ROWID DESC LIMIT {limit}");
             let reply = psibase::services::r_events::Wrapper::call()
                 .sqlQuery(query, vec![user.to_string().into()]);
-            let rows: Vec<serde_json::Value> =
-                serde_json::from_slice(&reply).map_err(|_| "the history's answer is not JSON")?;
+            let rows: Vec<SentRow> =
+                psio::from_ijson(&reply).map_err(|_| "invalid bridge transfer history")?;
+            if rows.iter().any(|row| row.sender != user || row.locked > 1) {
+                return Err("unexpected bridge transfer history row".into());
+            }
             Ok(rows
-                .iter()
+                .into_iter()
                 .map(|row| SentTransfer {
-                    seq: digits(&row["seq"]),
-                    to_chain: digits(&row["toChain"]).to_lowercase(),
-                    token: digits(&row["token"]).parse().unwrap_or(0),
-                    amount: digits(&row["amount"]),
-                    receiver: digits(&row["receiver"]),
-                    locked: truth(&row["locked"]),
-                    body: digits(&row["body"]).to_lowercase(),
+                    seq: row.seq.to_string(),
+                    to_chain: hex(&row.toChain),
+                    token: row.token,
+                    amount: row.amount.to_string(),
+                    receiver: row.receiver.to_string(),
+                    locked: row.locked == 1,
+                    body: hex(&row.body),
                 })
                 .collect())
         }
