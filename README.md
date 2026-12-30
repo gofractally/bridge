@@ -16,6 +16,9 @@ The bridge accepts deposits, records transfers and handles proven refunds. Use t
 Install the [PsiSDK](https://github.com/gofractally/psisdk) matching [pside.lock](pside.lock) and put `psidk` on your PATH. Choose a fresh output directory outside the checkout.
 
 ```sh
+# On first use, point these at the directories holding the pinned CIDs.
+psidk platform install . --source "$PLATFORMS"
+psidk deps fetch . --source "$PROVIDERS"
 psidk deps check .
 psidk build . --profile release --out ../bridge-build
 psidk verify ../bridge-build
@@ -26,7 +29,7 @@ psidk verify ../bridge-build
 The native workspace uses the same locked Tokens service as the Wasm build. Plain Cargo cannot fetch Files CIDs. From the matching Psinet checkout, prepare a new directory with Psinet's platform sources and the verified library. Put the matching `psidk` on PATH and set `PSIO` to the PSIO repository containing the revision in Psibase's `libraries/psibase/kit.toml`.
 
 ```sh
-git submodule update --init psibase apps/bridge apps/tokens
+git submodule update --init psibase apps/bridge apps/ipfs apps/relay apps/tokens
 python3 tools/native-workspace.py apps/bridge ../bridge-native --psio "$PSIO"
 cd ../bridge-native/app/rust
 cargo build --locked --workspace
