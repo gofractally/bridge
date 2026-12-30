@@ -11,7 +11,7 @@ use bridge_core::{
     Tid, TokenInfo, Totals, Wrapped,
 };
 use psibase::services::token_types::{Precision, TokenName};
-use psibase::services::tokens::{
+use tokens_service::{
     Address, Kind, Orders, Proxies, Terms, TokenSettings, TransferFlags, Wrapper as Tokens,
 };
 use psibase::{AccountNumber, ServiceWrapper, Table};

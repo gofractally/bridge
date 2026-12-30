@@ -9,6 +9,7 @@ path = "src/lib.rs"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+tokens-service = { path = "../../libraries/tokens-service", version = "=0.29.0" }
 bridge-core = { path = "../bridge-core" }
 relay = { path = "../relay" }
 psio = "*"
@@ -16,6 +17,8 @@ psibase = "*"
 psibase_service = "*"
 psibase_macros = "*"
 async_graphql = "*"
-serde_json = "*"
 serde = "*"
 psibase_user_workspace_hack = "*"
+
+[dev-dependencies]
+serde_json = "*"
