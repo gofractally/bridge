@@ -36,7 +36,7 @@ use psibase_client_plugin::{Connection, Page};
 use relay_client_api::{Carried, Described};
 use relay_core::{CheckpointClaim, EventsClaim, Record};
 use std::collections::BTreeMap;
-use local_tokens_client_api::TokenInfo;
+use tokens_client_api::TokenInfo;
 
 const VIEW: &str = "bridge/view";
 
@@ -288,8 +288,8 @@ struct Host {
     accepts_asked: Vec<u32>,
     takes_asked: Vec<(u32, String, u64)>,
     /// Where the wallet says a token can be paid from, besides the balance; and where the send in hand names.
-    sources: Vec<(u32, local_tokens_client_api::Source)>,
-    paid_from: local_tokens_client_api::Address,
+    sources: Vec<(u32, tokens_client_api::Source)>,
+    paid_from: tokens_client_api::Address,
     /// The proofs the plugin handed relay to attach (`prove_from`), and into which transaction.
     proofs_given: Vec<(u64, Vec<u8>)>,
     /// What the plugin asked relay to export (`export_proof`).
@@ -818,7 +818,7 @@ impl Host {
                 if a.from.trustee == "bridge" {
                     assert_eq!(
                         a.from,
-                        local_tokens_client_api::Address {
+                        tokens_client_api::Address {
                             trustee: "bridge".to_string(),
                             beneficiary: self.user.clone(),
                             kind: 16,
@@ -829,7 +829,7 @@ impl Host {
                     );
                     assert_eq!(
                         a.to,
-                        local_tokens_client_api::Address {
+                        tokens_client_api::Address {
                             trustee: self.user.clone(),
                             beneficiary: self.user.clone(),
                             kind: 0,
@@ -883,7 +883,7 @@ impl Host {
                 assert_eq!(a.from, self.paid_from, "from: all empty for the user's own balance, else the place of theirs the view named");
                 assert_eq!(
                     a.to,
-                    local_tokens_client_api::Address {
+                    tokens_client_api::Address {
                         trustee: "bridge".to_string(),
                         beneficiary: self.user.clone(),
                         kind: 16,
@@ -895,7 +895,7 @@ impl Host {
                 assert_eq!(a.memo, logic::memo::TO_SEND);
                 assert_eq!(
                     a.standing,
-                    Some(local_tokens_client_api::Limits {
+                    Some(tokens_client_api::Limits {
                         each: a.amount.clone(),
                         total: a.amount.clone(),
                         days: 30
@@ -959,7 +959,7 @@ impl Host {
                     .find(|(token, _)| *token == a.token)
                     .map(|(_, balance)| balance.clone())
                     .unwrap_or_else(|| "0".to_string());
-                let mut sources = vec![local_tokens_client_api::Source {
+                let mut sources = vec![tokens_client_api::Source {
                     what: "balance".to_string(),
                     amount: own,
                     ..Default::default()
@@ -985,7 +985,7 @@ impl Host {
                         let info = self.tokens.iter().find(|t| t.id == *token_id);
                         psibase_client_plugin::Edge {
                             cursor: format!("C{i}"),
-                            node: local_tokens_client_api::UserBalance {
+                            node: tokens_client_api::UserBalance {
                                 token_id: *token_id,
                                 precision: info.map_or(0, |t| t.precision),
                                 balance: balance.clone(),
@@ -1687,8 +1687,8 @@ impl Host {
         from: PaidFrom,
     ) -> Result<SendReceipt, String> {
         self.paid_from = match from.trustee.as_str() {
-            "" => local_tokens_client_api::Address::default(),
-            trustee => local_tokens_client_api::Address {
+            "" => tokens_client_api::Address::default(),
+            trustee => tokens_client_api::Address {
                 trustee: trustee.to_string(),
                 beneficiary: self.user.clone(),
                 kind: from.kind,
@@ -3567,7 +3567,7 @@ fn until_the_wallet_lets_the_bridge_read_the_balances_the_list_fails_with_the_wa
         refused,
         "not-granted: bridge may not read your balances: it has not asked, or you said no"
     );
-    assert!(refused.starts_with(&format!("{}: ", local_tokens_client_api::read::NOT_GRANTED)));
+    assert!(refused.starts_with(&format!("{}: ", tokens_client_api::read::NOT_GRANTED)));
     assert!(host.queries.is_empty(), "nothing else is asked");
     // ASKED: the wallet's `request_read`, and its answer as it is.
     host.read_answer = "refused";
@@ -4494,11 +4494,11 @@ fn a_no_in_the_wallet_to_a_take_is_said_once_and_it_stays_held_by_the_bridge() {
 fn a_token_is_listed_with_where_the_wallet_says_it_can_be_paid_from() {
     let mut host = Host::start();
     // (The tag of the sub-account named `rent`: the name's code.)
-    let rent = local_tokens_client_api::tag_of_name("rent").unwrap();
+    let rent = tokens_client_api::tag_of_name("rent").unwrap();
     let wallets = |what: &str, trustee: &str, kind: u8, tag: u64, name: &str, amount: &str| {
-        local_tokens_client_api::Source {
+        tokens_client_api::Source {
             what: what.to_string(),
-            from: local_tokens_client_api::Address {
+            from: tokens_client_api::Address {
                 trustee: trustee.to_string(),
                 beneficiary: "alice".to_string(),
                 kind,
@@ -4572,7 +4572,7 @@ fn a_send_is_paid_from_the_place_named_and_what_the_bridge_already_holds_is_sent
 ) {
     let mut host = Host::start();
     // (The tag of the sub-account named `rent`: the name's code.)
-    let rent = local_tokens_client_api::tag_of_name("rent").unwrap();
+    let rent = tokens_client_api::tag_of_name("rent").unwrap();
     // FROM A SUB-ACCOUNT: the wallet is asked to move it from there (the played wallet checks `from`).
     host.send_from(
         "cfe",

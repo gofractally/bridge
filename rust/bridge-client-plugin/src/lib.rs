@@ -44,7 +44,7 @@ use psibase_client_plugin::{
 };
 use psio::{JsonText, PsszPack, PsszUnpack, ToPsszSchema};
 use relay_client_api as carrier;
-use local_tokens_client_api::TokenInfo;
+use tokens_client_api::TokenInfo;
 
 /// A transfer the user sent from this chain, on this device.
 #[derive(Debug, Clone, Default, PartialEq, Eq, PsszPack, PsszUnpack, ToPsszSchema, JsonText)]
@@ -161,12 +161,12 @@ interface! {
         /// it adds ITS OWN action and answers true; false: the user
         /// declined; else it records the request and fails `needs-user`
         /// with the request's id, for the user to decide in the wallet.
-        fn request_payment(token: u32, amount: String, from: local_tokens_client_api::Address, to: local_tokens_client_api::Address, memo: String, standing: Option<local_tokens_client_api::Limits>, back: String) -> bool;
+        fn request_payment(token: u32, amount: String, from: tokens_client_api::Address, to: tokens_client_api::Address, memo: String, standing: Option<tokens_client_api::Limits>, back: String) -> bool;
         /// The user's own balances, under the wallet's read grant for
         /// the calling app; and the request for that grant.
-        fn balances_of_user(page: Page) -> Connection<local_tokens_client_api::UserBalance>;
+        fn balances_of_user(page: Page) -> Connection<tokens_client_api::UserBalance>;
         /// Where a token of the user's can be paid from, under the same grant.
-        fn sources_of_user(token: u32) -> Vec<local_tokens_client_api::Source>;
+        fn sources_of_user(token: u32) -> Vec<tokens_client_api::Source>;
         fn request_read() -> String;
     }
 }
@@ -780,10 +780,10 @@ async fn into_balance(
     let back = api::back_to_take(token);
     let accepting = host::open_transaction().await?;
     match the_wallet().accept_into(token, back.clone()).await {
-        Ok(said) if said == local_tokens_client_api::accepting::ADDED => {
+        Ok(said) if said == tokens_client_api::accepting::ADDED => {
             accepting.submit().await?;
         }
-        Ok(said) if said == local_tokens_client_api::accepting::HELD => accepting.drop().await?,
+        Ok(said) if said == tokens_client_api::accepting::HELD => accepting.drop().await?,
         Ok(_) => {
             accepting.drop().await?;
             return Ok(None);
@@ -794,13 +794,13 @@ async fn into_balance(
         }
     }
     let tx = host::open_transaction().await?;
-    let from = local_tokens_client_api::Address {
+    let from = tokens_client_api::Address {
         trustee: logic::BRIDGE.to_string(),
         beneficiary: user.to_string(),
         kind: api::KIND_DEPOSIT,
         ..Default::default()
     };
-    let to = local_tokens_client_api::Address {
+    let to = tokens_client_api::Address {
         trustee: user.to_string(),
         beneficiary: user.to_string(),
         ..Default::default()
@@ -1005,7 +1005,7 @@ impl ApiHandler for Bridge {
             // for them. With it, a proposal for a standing permission of
             // the same size, which the user is free to refuse or change.
             let asked = decimal(units, info.precision);
-            let into = local_tokens_client_api::Address {
+            let into = tokens_client_api::Address {
                 trustee: logic::BRIDGE.to_string(),
                 beneficiary: user.to_string(),
                 kind: api::KIND_DEPOSIT,
@@ -1016,8 +1016,8 @@ impl ApiHandler for Bridge {
             // holds for them to send is there already: nothing is moved,
             // and the wallet is not asked.
             let paid_from = match from.trustee.trim() {
-                "" => local_tokens_client_api::Address::default(),
-                trustee => local_tokens_client_api::Address {
+                "" => tokens_client_api::Address::default(),
+                trustee => tokens_client_api::Address {
                     trustee: trustee.to_lowercase(),
                     beneficiary: user.to_string(),
                     kind: from.kind,
@@ -1028,7 +1028,7 @@ impl ApiHandler for Bridge {
             if paid_from == into {
                 continue;
             }
-            let proposal = local_tokens_client_api::Limits {
+            let proposal = tokens_client_api::Limits {
                 each: asked.clone(),
                 total: asked.clone(),
                 days: PROPOSED_DAYS,

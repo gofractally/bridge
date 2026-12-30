@@ -17,12 +17,12 @@ psibase.workspace = true
 psibase_client_plugin = { workspace = true }
 bridge-client-api = { path = "../bridge-client-api", version = "0.29.0" }
 bridge-core = { path = "../bridge-core", version = "0.29.0" }
-tokens-core = { path = "../tokens-core", version = "0.29.0" }
+tokens-core = { workspace = true }
 # The wallet's plugin, which adds the user's own transfers: its types only.
-local-tokens-client-api = { path = "../local-tokens-client-api", version = "0.29.0" }
+tokens-client-api = { workspace = true }
 serde.workspace = true
 serde_json.workspace = true
 # The relay app's plugin: the carrying interface and its words.
-relay-client-api = { path = "../relay-client-api", version = "0.29.0" }
+relay-client-api = { workspace = true }
 # The claims and the record `bridge.receive` takes: their types.
-relay-core = { path = "../relay-core", version = "0.29.0" }
+relay-core = { workspace = true }

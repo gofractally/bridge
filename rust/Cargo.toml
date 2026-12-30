@@ -10,6 +10,12 @@ rust-version = "1.64"
 publish = false
 
 [workspace.dependencies]
+tokens-client-api = { path = "local-tokens-client-api" }
+tokens-core = { path = "tokens-core" }
+merkle-core = { path = "merkle-core" }
+relay-client-api = { path = "relay-client-api" }
+relay-core = { path = "relay-core" }
+ipfs-core = { path = "ipfs-core" }
 event-wire = { path = "../../psibase/packages/user/EventWire", version = "0.29.0" }
 # The pinned Psibase SDK checkout is a sibling of the Bridge repository.
 psio = { path = "../../psibase/external/psio/rust/psio" }

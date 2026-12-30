@@ -391,7 +391,7 @@ version = "0.29.0"
 dependencies = [
  "bridge-client-api",
  "bridge-core",
- "local-tokens-client-api",
+ "tokens-client-api",
  "psibase",
  "psibase_client_plugin",
  "psio",
@@ -1731,7 +1731,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "241eaef5fd12c88705a01fc1066c48c4b36e0dd4377dcdc7ec3942cea7a69956"
 
 [[package]]
-name = "local-tokens-client-api"
+name = "tokens-client-api"
 version = "0.29.0"
 dependencies = [
  "psibase_client_plugin",

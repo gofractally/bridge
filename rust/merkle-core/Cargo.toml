@@ -14,3 +14,7 @@ serde.workspace = true
 [dev-dependencies]
 serde_json = "*"
 
+
+[lib]
+# Native Cargo uses the same verified source as PsiDE.
+path = "../../libraries/merkle-core/src/lib.rs"

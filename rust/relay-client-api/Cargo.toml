@@ -9,3 +9,7 @@ publish.workspace = true
 [dependencies]
 psio.workspace = true
 psibase_client_plugin = { workspace = true }
+
+[lib]
+# Native Cargo uses the same verified source as PsiDE.
+path = "../../libraries/relay-client-api/src/lib.rs"
