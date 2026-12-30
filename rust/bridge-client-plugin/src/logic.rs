@@ -9,7 +9,7 @@
 
 use bridge_core::{Error, KIND_DEPOSIT};
 use psibase::services::token_types::Quantity;
-use psibase::services::tokens::{Address, Wrapper as Tokens};
+use tokens_service::{Address, Wrapper as Tokens};
 use psibase::{AccountNumber, Checksum256, Memo, ServiceWrapper};
 
 pub const BRIDGE: &str = "bridge";

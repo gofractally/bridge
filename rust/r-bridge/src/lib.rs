@@ -304,7 +304,7 @@ struct SentRow {
 mod service {
     use super::*;
     use async_graphql::*;
-    use psibase::services::tokens;
+    use tokens_service as tokens;
     use psibase::*;
 
     /// `user`: who asks, where the request is the account's own (made on
@@ -350,7 +350,7 @@ mod service {
     fn same_name(row: &bridge::tables::WrappedRow, home_name: u64) -> u32 {
         use bridge_core::Chain;
         use psibase::services::token_types::TokenName;
-        let ledger = psibase::services::tokens::Wrapper::call();
+        let ledger = tokens_service::Wrapper::call();
         if ledger.getName(row.token).is_some() {
             return 0;
         }
@@ -433,7 +433,7 @@ mod service {
         /// What a transfer of a token OF THIS CHAIN would say of it: its
         /// name here (empty: none) and its issuer. Null: no such token.
         async fn named(&self, token: u32) -> Option<Named> {
-            let record = psibase::services::tokens::Wrapper::call().getToken(token)?;
+            let record = tokens_service::Wrapper::call().getToken(token)?;
             Some(Named {
                 name: name_shown(bridge::chain::home_name(token)),
                 issuer: record.issuer.to_string(),

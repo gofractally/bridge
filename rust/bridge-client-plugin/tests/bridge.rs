@@ -25,7 +25,7 @@ use bridge_client_plugin::logic::{self, Act};
 use bridge_core::payload::{self, BridgePayload, Lock, Return, TokenRef};
 use bridge_core::reason;
 use psibase::services::token_types::Quantity;
-use psibase::services::tokens::{Address, Wrapper as Tokens};
+use tokens_service::{Address, Wrapper as Tokens};
 use psibase::{sha256, AccountNumber, Checksum256, Memo, ServiceWrapper};
 use psibase_client_plugin::envelope::{Envelope, ERROR, HOST, OK, VIEWS};
 use psibase_client_plugin::host::api::args;
