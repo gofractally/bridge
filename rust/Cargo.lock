@@ -400,6 +400,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokens-core",
+ "tokens-service",
 ]
 
 [[package]]
@@ -3171,6 +3172,16 @@ version = "0.29.0"
 dependencies = [
  "event-wire",
  "psio",
+]
+
+[[package]]
+name = "tokens-service"
+version = "0.29.0"
+dependencies = [
+ "async-graphql",
+ "psibase",
+ "psio",
+ "serde",
 ]
 
 [[package]]

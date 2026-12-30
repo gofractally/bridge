@@ -25,3 +25,9 @@ opt-level = "s"
 debug = false
 strip = true
 lto = true
+
+# The CID-pinned service crate names its platform dependencies by version.
+# Native Cargo must share the workspace's platform types with that crate.
+[patch.crates-io]
+psibase = { path = "../../psibase/rust/psibase" }
+psio = { path = "../../psibase/external/psio/rust/psio" }

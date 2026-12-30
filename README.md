@@ -21,6 +21,20 @@ psidk build . --profile release --out ../bridge-build
 psidk verify ../bridge-build
 ```
 
+## Native Rust tests
+
+The native workspace uses the same locked Tokens service as the Wasm build. Plain Cargo cannot fetch Files CIDs. From the matching Psinet checkout, prepare a new directory with Psinet's platform sources and the verified library. Put the matching `psidk` on PATH and set `PSIO` to the PSIO repository containing the revision in Psibase's `libraries/psibase/kit.toml`.
+
+```sh
+git submodule update --init psibase apps/bridge apps/tokens
+python3 tools/native-workspace.py apps/bridge ../bridge-native --psio "$PSIO"
+cd ../bridge-native/app/rust
+cargo build --locked --workspace
+cargo test --locked --workspace -- --include-ignored
+```
+
+The last command includes the 4 GiB streaming hash test. The workspace covers the client, CLI and shared libraries. Use the PsiSDK build above for the deployed service and query.
+
 ## Source and maintenance
 
 * [API and service documentation](docs/API.md)
