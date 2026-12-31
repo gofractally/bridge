@@ -374,7 +374,7 @@ async fn shown(token: u32, units: u64) -> Result<(String, String)> {
 
 fn receipt_of(applied: &host::Applied) -> (String, u32) {
     (
-        applied.id.clone(),
+        applied.id.map(psio::to_hex_lower).unwrap_or_default(),
         applied.block.as_ref().map_or(0, |block| block.number),
     )
 }

@@ -32,7 +32,7 @@ use psibase_client_plugin::host::api::args;
 use psibase_client_plugin::host::Applied;
 use psibase_client_plugin::rt::{self, testing as broker};
 use psibase_client_plugin::store::Store;
-use psibase_client_plugin::{Connection, Page};
+use psibase_client_plugin::{Connection, MethodNumber, Page};
 use relay_client_api::{Carried, Described};
 use relay_core::{CheckpointClaim, EventsClaim, Record};
 use std::collections::BTreeMap;
@@ -871,7 +871,7 @@ impl Host {
                             );
                             self.open.get_mut(&tx).unwrap().push(Act {
                                 service: "tokens".to_string(),
-                                method: action.method.to_string(),
+                                method: action.method,
                                 data: action.rawData,
                             });
                             (OK, psio::to_pssz(&true))
@@ -925,7 +925,7 @@ impl Host {
                         );
                         self.open.get_mut(&tx).unwrap().push(Act {
                             service: "tokens".to_string(),
-                            method: action.method.to_string(),
+                            method: action.method,
                             data: action.rawData,
                         });
                         (OK, psio::to_pssz(&true))
@@ -1025,7 +1025,7 @@ impl Host {
                         let action = Tokens::pack().accept(a.token);
                         self.open.get_mut(&tx).unwrap().push(Act {
                             service: "tokens".to_string(),
-                            method: action.method.to_string(),
+                            method: action.method,
                             data: action.rawData,
                         });
                         // (Held from then on.)
@@ -1410,7 +1410,7 @@ impl Host {
         }
         for action in actions
             .iter()
-            .filter(|a| a.service == "bridge" && a.method == "receive")
+            .filter(|a| a.service == "bridge" && a.method == MethodNumber::from("receive"))
         {
             // What the chain reads: the typed arguments, which must be
             // the channel, the claims and the record relay answered for
@@ -1448,7 +1448,7 @@ impl Host {
         }
         // What the chain does with it, as far as the plugin reads it back.
         for action in actions.iter().filter(|a| a.service == "bridge") {
-            match action.method.as_str() {
+            match action.method.to_string().as_str() {
                 "receive" => {
                     let (_, _, _, record, body): (
                         Checksum256,
@@ -1517,7 +1517,7 @@ impl Host {
         // (A TAKE: the wallet's transfer alone, out of what the bridge holds. A send's transfer comes with the bridge's `send`.)
         if actions
             .iter()
-            .any(|a| a.service == "tokens" && a.method == "transfer")
+            .any(|a| a.service == "tokens" && a.method == MethodNumber::from("transfer"))
             && !actions.iter().any(|a| a.service == "bridge")
         {
             self.deposits.clear();
