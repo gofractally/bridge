@@ -6,8 +6,8 @@
 use bridge::tables::{OpenedTable, TotalsTable, VaultTable, VoidedTable, WrappedTable};
 use psibase::Table;
 
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
+fn hex(bytes: impl AsRef<[u8]>) -> String {
+    bytes.as_ref().iter().map(|b| format!("{b:02x}")).collect()
 }
 
 fn unhex(text: &str, most: usize) -> Option<Vec<u8>> {
@@ -324,8 +324,10 @@ mod service {
         }
     }
 
-    fn chain_of(text: &str) -> async_graphql::Result<[u8; 32]> {
-        unhex32(text).ok_or_else(|| async_graphql::Error::new("a chain id is 32 bytes of hex"))
+    fn chain_of(text: &str) -> async_graphql::Result<psibase::Checksum256> {
+        unhex32(text)
+            .map(psibase::Checksum256)
+            .ok_or_else(|| async_graphql::Error::new("a chain id is 32 bytes of hex"))
     }
 
     fn table() -> WrappedTable {
@@ -497,9 +499,9 @@ mod service {
         /// relay, with nothing crossed yet, is not among them: relay's
         /// rows are relay's to list.
         async fn crossed(&self) -> Vec<String> {
-            let mut chains: Vec<[u8; 32]> = Vec::new();
+            let mut chains: Vec<psibase::Checksum256> = Vec::new();
             let table = TotalsTable::with_service(bridge::SERVICE);
-            let mut from = ([0u8; 32], 0u32);
+            let mut from = (psibase::Checksum256([0u8; 32]), 0u32);
             // (One row is read for each chain: the next is looked for past the last token of the one before.)
             while chains.len() < 50 {
                 let Some(row) = table.get_index_pk().range(from..).next() else {
@@ -686,7 +688,10 @@ mod service {
                     })?;
                     ((channel, first), (channel, u64::MAX))
                 }
-                None => (([0u8; 32], 0), ([0xffu8; 32], u64::MAX)),
+                None => (
+                    (psibase::Checksum256([0u8; 32]), 0),
+                    (psibase::Checksum256([0xffu8; 32]), u64::MAX),
+                ),
             };
             Ok(VoidedTable::with_service(bridge::SERVICE)
                 .get_index_pk()
