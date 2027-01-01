@@ -166,18 +166,18 @@
     },
     "libraries/merkle-core": {
       "publisher": "relay",
-      "handle": "bafybeignqri7iqv6gtjzh27aastksw7tctky6byoet3vpa2rhyal7tswwa",
-      "revision": "cd6e0137ed111b6be294c8528fe0e3389c00db7f",
+      "handle": "bafybeih72j5bqrijr5s3didn4vm46eeq3dzvsi6fgy6iwhbm5hzvumjrna",
+      "revision": "9fd8311aa5ad9a2dde53c87c733113e806ffc58f",
       "locations": [
-        "https://github.com/gofractally/relay/tree/cd6e0137ed111b6be294c8528fe0e3389c00db7f/libraries/merkle-core"
+        "https://github.com/gofractally/relay/tree/9fd8311aa5ad9a2dde53c87c733113e806ffc58f/libraries/merkle-core"
       ]
     },
     "libraries/relay": {
       "publisher": "relay",
-      "handle": "bafybeic76pmzqdqiw6w66zauspzgyz7w4ymj3luon3rnt4ughnlftdtmom",
-      "revision": "cd6e0137ed111b6be294c8528fe0e3389c00db7f",
+      "handle": "bafybeictnm4n6xixf5y7zzm3rf72lukr3m5gmvcxcxchaxrbygijg7hifu",
+      "revision": "9fd8311aa5ad9a2dde53c87c733113e806ffc58f",
       "locations": [
-        "https://github.com/gofractally/relay/tree/cd6e0137ed111b6be294c8528fe0e3389c00db7f/libraries/relay"
+        "https://github.com/gofractally/relay/tree/9fd8311aa5ad9a2dde53c87c733113e806ffc58f/libraries/relay"
       ]
     },
     "libraries/relay-client-api": {
@@ -190,10 +190,10 @@
     },
     "libraries/relay-core": {
       "publisher": "relay",
-      "handle": "bafybeihxtfwpidlc4uqiwhicx4gmsaiiokvs2sklpauboosvheiwyqvf6m",
-      "revision": "cd6e0137ed111b6be294c8528fe0e3389c00db7f",
+      "handle": "bafybeihqxtusxhzhl3gbsp6syuylqhtfbmhj3o6xbwprm3v6jnrmnfwzey",
+      "revision": "9fd8311aa5ad9a2dde53c87c733113e806ffc58f",
       "locations": [
-        "https://github.com/gofractally/relay/tree/cd6e0137ed111b6be294c8528fe0e3389c00db7f/libraries/relay-core"
+        "https://github.com/gofractally/relay/tree/9fd8311aa5ad9a2dde53c87c733113e806ffc58f/libraries/relay-core"
       ]
     },
     "libraries/tokens-client-api": {
